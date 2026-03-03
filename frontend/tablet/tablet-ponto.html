@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, user-scalable=no"
+    />
+    <title>ExPoint — Bater Ponto</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="tablet-ponto.css" />
+  </head>
+  <body>
+    <!-- TELA 1: ESCOLHER TIPO -->
+    <div class="screen active" id="s-ponto">
+      <div class="greeting">
+        <div class="name" id="g-name">–</div>
+        <div class="dept" id="g-dept">–</div>
+      </div>
+      <div class="clock-big" id="clock-big">00:00:00</div>
+      <div class="clock-date" id="clock-date">–</div>
+      <div class="type-grid" id="type-grid"></div>
+    </div>
+
+    <!-- TELA 2: SELFIE -->
+    <div class="screen" id="s-camera">
+      <div class="selfie-title" id="selfie-title">
+        📸 Confirme com uma selfie
+      </div>
+      <div class="selfie-sub">Posicione seu rosto dentro do círculo</div>
+
+      <div class="cam-outer" id="cam-outer">
+        <video id="video" autoplay playsinline muted></video>
+        <div class="face-ring"></div>
+      </div>
+
+      <div class="preview-outer" id="preview-outer">
+        <img id="preview-img" src="" alt="selfie" />
+      </div>
+
+      <canvas id="canvas"></canvas>
+      <div class="cam-err" id="cam-err"></div>
+
+      <div class="cam-btns">
+        <button class="btn-shoot" id="btn-shoot" onclick="takeSelfie()">
+          <span class="spin" id="spin-shoot"></span>
+          <svg
+            id="ico-shoot"
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path
+              d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"
+            />
+            <circle cx="12" cy="13" r="4" />
+          </svg>
+          Tirar Foto
+        </button>
+        <button class="btn-retake" id="btn-retake" onclick="retakeSelfie()">
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <polyline points="1 4 1 10 7 10" />
+            <path d="M3.51 15a9 9 0 1 0 .49-4" />
+          </svg>
+          Refazer
+        </button>
+        <button class="btn-confirm" id="btn-confirm" onclick="confirmPonto()">
+          <span class="spin" id="spin-confirm"></span>
+          <svg
+            id="ico-confirm"
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+          >
+            <polyline points="20 6 9 17 4 12" />
+          </svg>
+          Confirmar Ponto
+        </button>
+      </div>
+    </div>
+
+    <!-- TELA 3: SUCESSO -->
+    <div class="screen" id="s-success">
+      <div class="success-icon">
+        <svg
+          width="52"
+          height="52"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.5"
+        >
+          <polyline points="20 6 9 17 4 12" />
+        </svg>
+      </div>
+      <div class="s-title">Ponto Registrado! ✅</div>
+      <div class="s-name" id="s-name">–</div>
+      <span class="s-type" id="s-type">–</span>
+      <div class="s-time" id="s-time">–</div>
+      <div class="cd-wrap">
+        <div class="cd-bar">
+          <div class="cd-fill" id="cd-fill" style="width: 100%"></div>
+        </div>
+        <div class="cd-text" id="cd-text">Voltando para o login em 6s...</div>
+      </div>
+    </div>
+
+    <!-- BARRA INFERIOR -->
+    <div class="bottom-bar">
+      <time id="clock-bar">--:--:--</time>
+      <button class="btn-exit" onclick="exitToLogin()">
+        <svg
+          width="15"
+          height="15"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.5"
+        >
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+        Cancelar
+      </button>
+    </div>
+
+    <script src="tablet-ponto.js"></script>
+  </body>
+</html>

@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ExPoint — Login</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="alternate icon" href="favicon.ico" />
+
+    <!-- Fontes -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Estilos -->
+    <link rel="stylesheet" href="index.css" />
+  </head>
+  <body>
+    <!-- Overlay da animação de transição (posicionado via JS) -->
+    <div id="transition-overlay" aria-hidden="true">
+      <div id="transition-dot"></div>
+    </div>
+
+    <!-- Conteúdo principal -->
+    <!-- Conteúdo principal -->
+    <main class="login-shell">
+      <!-- Lado visual -->
+      <section class="login-hero">
+        <div class="hero-overlay"></div>
+
+        <div class="hero-content">
+          <div class="logo logo--hero">
+            <div class="expoint-brand" id="expointBrand">
+              <div class="expoint-mark" aria-hidden="true">
+                <svg
+                  id="expointLogo"
+                  viewBox="0 0 120 120"
+                  role="img"
+                  aria-label="Logo ExPoint"
+                >
+                  <defs>
+                    <radialGradient id="ex_g1" cx="30%" cy="25%" r="80%">
+                      <stop
+                        offset="0%"
+                        stop-color="#60a5fa"
+                        stop-opacity="0.35"
+                      />
+                      <stop
+                        offset="55%"
+                        stop-color="#2563eb"
+                        stop-opacity="0.18"
+                      />
+                      <stop
+                        offset="100%"
+                        stop-color="#0b1222"
+                        stop-opacity="0"
+                      />
+                    </radialGradient>
+                    <linearGradient id="ex_g2" x1="0" x2="1">
+                      <stop offset="0" stop-color="#60a5fa" />
+                      <stop offset="1" stop-color="#2563eb" />
+                    </linearGradient>
+                  </defs>
+
+                  <rect
+                    x="10"
+                    y="10"
+                    width="100"
+                    height="100"
+                    rx="26"
+                    fill="url(#ex_g1)"
+                    stroke="rgba(96,165,250,.35)"
+                  />
+
+                  <path
+                    d="M30 35 L90 95"
+                    stroke="rgba(96,165,250,.18)"
+                    stroke-width="10"
+                    stroke-linecap="round"
+                  />
+                  <path
+                    d="M90 35 L30 95"
+                    stroke="rgba(37,99,235,.14)"
+                    stroke-width="10"
+                    stroke-linecap="round"
+                  />
+
+                  <circle
+                    cx="60"
+                    cy="60"
+                    r="26"
+                    fill="rgba(255,255,255,0.02)"
+                    stroke="url(#ex_g2)"
+                    stroke-width="3"
+                  />
+
+                  <g
+                    opacity="0.65"
+                    stroke="rgba(255,255,255,0.35)"
+                    stroke-linecap="round"
+                  >
+                    <line x1="60" y1="38" x2="60" y2="41" />
+                    <line x1="60" y1="79" x2="60" y2="82" />
+                    <line x1="38" y1="60" x2="41" y2="60" />
+                    <line x1="79" y1="60" x2="82" y2="60" />
+                  </g>
+
+                  <g id="ex_hands" transform="translate(60 60)">
+                    <line
+                      id="ex_handMain"
+                      x1="0"
+                      y1="4"
+                      x2="0"
+                      y2="-18"
+                      stroke="#60a5fa"
+                      stroke-width="4"
+                      stroke-linecap="round"
+                    />
+                    <line
+                      id="ex_handSmall"
+                      x1="0"
+                      y1="3"
+                      x2="0"
+                      y2="-12"
+                      stroke="#2563eb"
+                      stroke-width="3"
+                      stroke-linecap="round"
+                      opacity="0.9"
+                    />
+                    <circle
+                      r="4.2"
+                      fill="#0b1222"
+                      stroke="rgba(96,165,250,.7)"
+                      stroke-width="2"
+                    />
+                  </g>
+                </svg>
+              </div>
+
+              <div class="expoint-word">
+                <h1 class="expoint-title" aria-label="ExPoint">
+                  <span class="ex">Ex</span><span class="point">Point</span>
+                </h1>
+                <p class="expoint-sub">
+                  Sistema de registro de ponto eletrônico
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-copy">
+            <span class="hero-kicker">Controle de ponto com clareza</span>
+            <h2>
+              Foque no que realmente importa:
+              <span>gestão simples e humana.</span>
+            </h2>
+            <p>
+              Registre jornadas, acompanhe marcações e centralize a operação em
+              uma experiência moderna, segura e intuitiva.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Lado do login -->
+      <section class="login-panel">
+        <div class="panel-inner">
+          <div class="panel-header">
+            <h3>Bem-vindo!</h3>
+            <p>Informe seus dados para acessar a plataforma.</p>
+          </div>
+
+          <div class="card card--split">
+            <div class="tabs">
+              <button class="tab-btn active" onclick="setTab('employee')">
+                👤 Funcionário
+              </button>
+              <button class="tab-btn" onclick="setTab('company')">
+                🏢 Empresa / RH
+              </button>
+            </div>
+
+            <div id="error-box" class="error-box" role="alert"></div>
+
+            <!-- Funcionário -->
+            <form id="form-employee" onsubmit="doLogin(event, 'employee')">
+              <div class="field">
+                <label for="emp-identifier">CPF ou Matrícula</label>
+                <input
+                  type="text"
+                  id="emp-identifier"
+                  placeholder="000.000.000-00 ou matrícula"
+                  autocomplete="username"
+                  required
+                />
+              </div>
+
+              <div class="field">
+                <label for="emp-password">Senha</label>
+                <div class="input-wrap">
+                  <input
+                    type="password"
+                    id="emp-password"
+                    placeholder="••••••••"
+                    autocomplete="current-password"
+                    required
+                  />
+                  <button
+                    type="button"
+                    class="eye-btn"
+                    onclick="togglePass('emp-password', this)"
+                    aria-label="Mostrar senha"
+                  >
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                      <circle cx="12" cy="12" r="3" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="form-meta">
+                <label class="remember-me">
+                  <input type="checkbox" />
+                  <span>Continuar logado</span>
+                </label>
+
+                <a href="./reset-senha.html" class="link-inline">
+                  Esqueci minha senha
+                </a>
+              </div>
+
+              <button class="btn-primary" type="submit" id="btn-employee">
+                <span
+                  class="spinner"
+                  id="spin-employee"
+                  aria-hidden="true"
+                ></span>
+                <span id="btn-emp-text">Entrar como Funcionário</span>
+              </button>
+            </form>
+
+            <!-- Empresa -->
+            <form
+              id="form-company"
+              style="display: none"
+              onsubmit="doLogin(event, 'company')"
+            >
+              <div class="field">
+                <label for="co-email">E-mail</label>
+                <input
+                  type="email"
+                  id="co-email"
+                  placeholder="empresa@email.com"
+                  autocomplete="email"
+                  required
+                />
+              </div>
+
+              <div class="field">
+                <label for="co-password">Senha</label>
+                <div class="input-wrap">
+                  <input
+                    type="password"
+                    id="co-password"
+                    placeholder="••••••••"
+                    autocomplete="current-password"
+                    required
+                  />
+                  <button
+                    type="button"
+                    class="eye-btn"
+                    onclick="togglePass('co-password', this)"
+                    aria-label="Mostrar senha"
+                  >
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                      <circle cx="12" cy="12" r="3" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="form-meta">
+                <label class="remember-me">
+                  <input type="checkbox" />
+                  <span>Continuar logado</span>
+                </label>
+
+                <a href="./reset-senha.html" class="link-inline">
+                  Esqueci minha senha
+                </a>
+              </div>
+
+              <button class="btn-primary" type="submit" id="btn-company">
+                <span
+                  class="spinner"
+                  id="spin-company"
+                  aria-hidden="true"
+                ></span>
+                <span id="btn-co-text">Entrar como Empresa</span>
+              </button>
+            </form>
+          </div>
+
+          <p class="footer">© 2026 ExPoint · Todos os direitos reservados</p>
+        </div>
+      </section>
+    </main>
+    <!-- /wrapper -->
+
+    <!-- Lógica -->
+    <script src="index.js"></script>
+  </body>
+</html>

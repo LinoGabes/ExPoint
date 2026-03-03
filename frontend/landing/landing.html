@@ -1,0 +1,2017 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ExPoint — Ponto online com personalidade</title>
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="alternate icon" href="../favicon.svg" />
+    <meta
+      name="description"
+      content="ExPoint: sistema de ponto online com geolocalização, banco de horas e relatórios. Solicite orçamento em minutos."
+    />
+
+    <!-- Fonts (opcional) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=DM+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Favicon (quando você criar, coloque aqui) -->
+    <!-- <link rel="icon" href="./assets/favicon.ico" sizes="any" /> -->
+    <!-- <link rel="icon" type="image/png" href="./assets/favicon-32.png" /> -->
+
+    <style>
+      /* -----------------------------
+         Base / Reset
+      ------------------------------ */
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        margin: 0;
+        font-family:
+          "DM Sans",
+          system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          Arial,
+          sans-serif;
+        color: rgba(241, 245, 249, 0.92);
+        background:
+          radial-gradient(
+            ellipse 70% 60% at 10% 10%,
+            rgba(30, 58, 138, 0.22) 0%,
+            transparent 60%
+          ),
+          radial-gradient(
+            ellipse 60% 70% at 90% 90%,
+            rgba(15, 40, 90, 0.22) 0%,
+            transparent 60%
+          ),
+          #06090f;
+        overflow-x: hidden;
+      }
+
+      :root {
+        --bg: #06090f;
+        --card: rgba(255, 255, 255, 0.04);
+        --card2: rgba(255, 255, 255, 0.03);
+        --border: rgba(255, 255, 255, 0.08);
+        --border2: rgba(255, 255, 255, 0.06);
+        --text: #f1f5f9;
+        --muted: rgba(255, 255, 255, 0.52);
+        --muted2: rgba(255, 255, 255, 0.34);
+        --blue: #2563eb;
+        --blue2: #60a5fa;
+        --green: #10b981;
+        --amber: #f59e0b;
+        --red: #f43f5e;
+
+        --r: 22px;
+        --shadow: 0 22px 60px rgba(0, 0, 0, 0.55);
+        --shadow2: 0 12px 36px rgba(0, 0, 0, 0.35);
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      /* -----------------------------
+         Cursor glow (segue o mouse)
+      ------------------------------ */
+      .cursor-glow {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 0;
+      }
+      .cursor-glow::before {
+        content: "";
+        position: absolute;
+        width: 480px;
+        height: 480px;
+        left: calc(var(--mx, 50vw) - 240px);
+        top: calc(var(--my, 40vh) - 240px);
+        background: radial-gradient(
+          circle at center,
+          rgba(96, 165, 250, 0.22),
+          transparent 60%
+        );
+        filter: blur(4px);
+        transform: translateZ(0);
+        transition:
+          width 0.15s ease,
+          height 0.15s ease;
+      }
+
+      /* -----------------------------
+         Layout helpers
+      ------------------------------ */
+      .container {
+        width: min(1120px, calc(100% - 40px));
+        margin: 0 auto;
+        position: relative;
+        z-index: 1;
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 9px 12px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        color: rgba(255, 255, 255, 0.72);
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: 0.2px;
+      }
+      .dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 999px;
+        background: rgba(96, 165, 250, 0.85);
+        box-shadow: 0 0 0 0 rgba(96, 165, 250, 0.4);
+        animation: pulse 2.5s ease-out infinite;
+      }
+      @keyframes pulse {
+        0% {
+          box-shadow: 0 0 0 0 rgba(96, 165, 250, 0.4);
+        }
+        70% {
+          box-shadow: 0 0 0 16px rgba(96, 165, 250, 0);
+        }
+        100% {
+          box-shadow: 0 0 0 0 rgba(96, 165, 250, 0);
+        }
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        border-radius: 14px;
+        padding: 12px 16px;
+        font-weight: 800;
+        font-family: "Sora", sans-serif;
+        font-size: 14px;
+        border: 1px solid transparent;
+        cursor: pointer;
+        transition:
+          transform 0.18s ease,
+          background 0.18s ease,
+          border-color 0.18s ease,
+          box-shadow 0.18s ease;
+        user-select: none;
+        white-space: nowrap;
+      }
+      .btn:active {
+        transform: scale(0.98);
+      }
+      .btn-primary {
+        background: var(--blue);
+        color: #fff;
+        box-shadow: 0 14px 40px rgba(37, 99, 235, 0.35);
+      }
+      .btn-primary:hover {
+        background: #1d4ed8;
+        transform: translateY(-1px);
+      }
+      .btn-ghost {
+        background: rgba(255, 255, 255, 0.03);
+        border-color: rgba(255, 255, 255, 0.1);
+        color: rgba(255, 255, 255, 0.78);
+      }
+      .btn-ghost:hover {
+        border-color: rgba(96, 165, 250, 0.35);
+        background: rgba(96, 165, 250, 0.08);
+      }
+
+      .grid {
+        display: grid;
+        gap: 18px;
+      }
+
+      /* -----------------------------
+         Header
+      ------------------------------ */
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        backdrop-filter: blur(16px);
+        background: rgba(6, 9, 15, 0.82);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      }
+      .hdr {
+        height: 72px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .brand-badge {
+        width: 44px;
+        height: 44px;
+        border-radius: 14px;
+        background: rgba(59, 130, 246, 0.13);
+        border: 1px solid rgba(59, 130, 246, 0.28);
+        display: grid;
+        place-items: center;
+        position: relative;
+        overflow: hidden;
+      }
+
+      /* "Logo" em SVG inline — substitua pelo seu se quiser */
+      .brand-badge svg {
+        width: 26px;
+        height: 26px;
+        color: rgba(96, 165, 250, 0.95);
+      }
+
+      .brand-name {
+        font-family: "Sora", sans-serif;
+        font-weight: 900;
+        letter-spacing: -0.4px;
+        font-size: 18px;
+      }
+      .brand-name span {
+        color: rgba(96, 165, 250, 0.95);
+      }
+      .brand-sub {
+        margin-top: 1px;
+        font-size: 12px;
+        color: var(--muted2);
+      }
+
+      nav {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .navlink {
+        font-size: 13px;
+        color: rgba(255, 255, 255, 0.62);
+        font-weight: 700;
+        padding: 10px 10px;
+        border-radius: 12px;
+        transition: 0.18s;
+      }
+      .navlink:hover {
+        background: rgba(255, 255, 255, 0.04);
+        color: rgba(255, 255, 255, 0.86);
+      }
+
+      .hdr-cta {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .mobile-menu {
+        display: none;
+      }
+
+      /* -----------------------------
+         Hero
+      ------------------------------ */
+      .hero {
+        padding: 58px 0 26px;
+      }
+
+      .hero-grid {
+        display: grid;
+        grid-template-columns: 1.15fr 0.85fr;
+        gap: 22px;
+        align-items: center;
+      }
+
+      .hero h1 {
+        font-family: "Sora", sans-serif;
+        font-weight: 900;
+        font-size: clamp(32px, 4.2vw, 52px);
+        line-height: 1.05;
+        letter-spacing: -1px;
+        margin: 16px 0 12px;
+      }
+      .hero h1 strong {
+        color: rgba(96, 165, 250, 0.98);
+      }
+
+      .hero p {
+        margin: 0;
+        font-size: 16px;
+        line-height: 1.6;
+        color: rgba(255, 255, 255, 0.62);
+        max-width: 58ch;
+      }
+
+      .hero-actions {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 18px;
+        align-items: center;
+      }
+
+      .trust-row {
+        display: flex;
+        gap: 14px;
+        flex-wrap: wrap;
+        margin-top: 18px;
+        align-items: center;
+        color: rgba(255, 255, 255, 0.55);
+        font-size: 13px;
+        font-weight: 700;
+      }
+      .trust-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        padding: 9px 12px;
+        border-radius: 999px;
+      }
+
+      /* Hero card (chat teaser + mini demo) */
+      .hero-card {
+        border-radius: var(--r);
+        background: linear-gradient(
+          135deg,
+          rgba(15, 23, 42, 0.92),
+          rgba(8, 15, 30, 0.92)
+        );
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        box-shadow: var(--shadow);
+        padding: 18px;
+        position: relative;
+        overflow: hidden;
+      }
+      .hero-card::before {
+        content: "";
+        position: absolute;
+        inset: -40%;
+        background: radial-gradient(
+          circle at 30% 30%,
+          rgba(96, 165, 250, 0.22),
+          transparent 55%
+        );
+        filter: blur(4px);
+      }
+      .hero-card > * {
+        position: relative;
+        z-index: 1;
+      }
+
+      .mini {
+        display: grid;
+        gap: 12px;
+      }
+      .mini-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .mini-top .kpi {
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        border-radius: 16px;
+        padding: 12px;
+        flex: 1;
+      }
+      .kpi .v {
+        font-family: "Sora", sans-serif;
+        font-weight: 900;
+        font-size: 22px;
+        letter-spacing: -0.4px;
+      }
+      .kpi .l {
+        margin-top: 3px;
+        color: rgba(255, 255, 255, 0.55);
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .mini-list {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        border-radius: 18px;
+        padding: 12px;
+      }
+      .mini-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 9px 10px;
+        border-radius: 14px;
+      }
+      .mini-row:hover {
+        background: rgba(255, 255, 255, 0.03);
+      }
+      .tag {
+        font-size: 11px;
+        font-weight: 800;
+        padding: 4px 9px;
+        border-radius: 999px;
+        border: 1px solid;
+        white-space: nowrap;
+      }
+      .tag.blue {
+        color: rgba(96, 165, 250, 0.95);
+        background: rgba(96, 165, 250, 0.12);
+        border-color: rgba(96, 165, 250, 0.25);
+      }
+      .tag.green {
+        color: rgba(110, 231, 183, 0.95);
+        background: rgba(16, 185, 129, 0.12);
+        border-color: rgba(16, 185, 129, 0.25);
+      }
+      .tag.amber {
+        color: rgba(253, 230, 138, 0.95);
+        background: rgba(245, 158, 11, 0.12);
+        border-color: rgba(245, 158, 11, 0.25);
+      }
+
+      .mini-name {
+        font-weight: 800;
+        color: rgba(255, 255, 255, 0.9);
+        font-size: 13px;
+      }
+      .mini-sub {
+        color: rgba(255, 255, 255, 0.52);
+        font-size: 12px;
+        margin-top: 1px;
+      }
+
+      /* -----------------------------
+         Sections
+      ------------------------------ */
+      section {
+        padding: 56px 0;
+      }
+      .section-title {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 18px;
+      }
+      .section-title h2 {
+        margin: 0;
+        font-family: "Sora", sans-serif;
+        font-size: clamp(22px, 2.8vw, 32px);
+        letter-spacing: -0.6px;
+      }
+      .section-title p {
+        margin: 0;
+        color: rgba(255, 255, 255, 0.56);
+        max-width: 58ch;
+        line-height: 1.6;
+      }
+
+      .features {
+        grid-template-columns: repeat(12, 1fr);
+      }
+      .cardx {
+        background: var(--card);
+        border: 1px solid var(--border2);
+        border-radius: var(--r);
+        padding: 18px;
+        box-shadow: var(--shadow2);
+        overflow: hidden;
+        position: relative;
+      }
+      .cardx::before {
+        content: "";
+        position: absolute;
+        inset: -60%;
+        background: radial-gradient(
+          circle at var(--lx, 30%) var(--ly, 30%),
+          rgba(96, 165, 250, 0.16),
+          transparent 55%
+        );
+        opacity: 0;
+        transition: opacity 0.22s ease;
+        pointer-events: none;
+      }
+      .cardx:hover::before {
+        opacity: 1;
+      }
+      .cardx > * {
+        position: relative;
+        z-index: 1;
+      }
+
+      .feat {
+        grid-column: span 4;
+        min-height: 164px;
+      }
+      .feat .ico {
+        width: 44px;
+        height: 44px;
+        border-radius: 14px;
+        display: grid;
+        place-items: center;
+        margin-bottom: 12px;
+        background: rgba(59, 130, 246, 0.12);
+        border: 1px solid rgba(59, 130, 246, 0.22);
+        color: rgba(96, 165, 250, 0.95);
+      }
+      .feat h3 {
+        margin: 0;
+        font-family: "Sora", sans-serif;
+        font-size: 16px;
+        letter-spacing: -0.3px;
+      }
+      .feat p {
+        margin: 8px 0 0;
+        color: rgba(255, 255, 255, 0.56);
+        line-height: 1.55;
+        font-size: 14px;
+      }
+
+      /* Steps */
+      .steps {
+        grid-template-columns: repeat(12, 1fr);
+      }
+      .step {
+        grid-column: span 4;
+      }
+      .step .n {
+        font-family: "Sora", sans-serif;
+        font-weight: 900;
+        font-size: 12px;
+        letter-spacing: 1.4px;
+        color: rgba(255, 255, 255, 0.45);
+      }
+      .step h3 {
+        margin: 10px 0 0;
+        font-family: "Sora", sans-serif;
+        font-size: 17px;
+        letter-spacing: -0.3px;
+      }
+      .step p {
+        margin: 8px 0 0;
+        color: rgba(255, 255, 255, 0.56);
+        line-height: 1.55;
+        font-size: 14px;
+      }
+
+      /* Social proof */
+      .proof {
+        grid-template-columns: repeat(12, 1fr);
+      }
+      .quote {
+        grid-column: span 6;
+      }
+      .quote .top {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        align-items: flex-start;
+      }
+      .quote .name {
+        font-weight: 900;
+      }
+      .quote .role {
+        color: rgba(255, 255, 255, 0.5);
+        font-size: 12px;
+        margin-top: 2px;
+      }
+      .quote blockquote {
+        margin: 10px 0 0;
+        color: rgba(255, 255, 255, 0.68);
+        line-height: 1.6;
+        font-size: 14px;
+      }
+
+      /* Pricing teaser */
+      .pricing-grid {
+        display: grid;
+        grid-template-columns: 1.25fr 0.75fr;
+        grid-template-areas:
+          "price chat"
+          "form  chat";
+        gap: 18px;
+        align-items: start;
+      }
+
+      .card-price {
+        grid-area: price;
+      }
+      .card-form {
+        grid-area: form;
+      }
+      .card-chat {
+        grid-area: chat;
+      }
+      @media (max-width: 980px) {
+        .pricing-grid {
+          grid-template-columns: 1fr;
+          grid-template-areas:
+            "price"
+            "form"
+            "chat";
+        }
+      }
+      .price-card {
+        padding: 22px;
+      }
+      .price {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        margin-top: 10px;
+        flex-wrap: wrap;
+      }
+      .price .from {
+        color: rgba(255, 255, 255, 0.55);
+        font-weight: 800;
+      }
+      .price .val {
+        font-family: "Sora", sans-serif;
+        font-weight: 900;
+        font-size: 44px;
+        letter-spacing: -1px;
+      }
+      .price .per {
+        color: rgba(255, 255, 255, 0.55);
+        font-weight: 800;
+      }
+      .bullets {
+        margin: 14px 0 0;
+        display: grid;
+        gap: 10px;
+        color: rgba(255, 255, 255, 0.62);
+        font-weight: 700;
+        font-size: 13px;
+      }
+      .bullets .b {
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+      }
+      .bullets .b i {
+        width: 18px;
+        height: 18px;
+        border-radius: 999px;
+        background: rgba(16, 185, 129, 0.12);
+        border: 1px solid rgba(16, 185, 129, 0.25);
+        display: inline-block;
+        margin-top: 2px;
+        position: relative;
+      }
+      .bullets .b i::after {
+        content: "";
+        position: absolute;
+        left: 5px;
+        top: 3px;
+        width: 6px;
+        height: 9px;
+        border-right: 2px solid rgba(110, 231, 183, 0.95);
+        border-bottom: 2px solid rgba(110, 231, 183, 0.95);
+        transform: rotate(38deg);
+      }
+
+      /* Form */
+      .form-wrap {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+        align-items: start;
+      }
+      .form-card {
+        padding: 22px;
+      }
+      .form-card h3 {
+        margin: 0;
+        font-family: "Sora", sans-serif;
+        font-size: 18px;
+        letter-spacing: -0.3px;
+      }
+      .form-card p {
+        margin: 8px 0 0;
+        color: rgba(255, 255, 255, 0.58);
+        line-height: 1.6;
+        font-size: 14px;
+      }
+
+      .field {
+        margin-top: 14px;
+      }
+      .label {
+        display: block;
+        font-size: 11px;
+        font-weight: 900;
+        color: rgba(255, 255, 255, 0.45);
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        margin-bottom: 8px;
+      }
+      .input,
+      select,
+      textarea {
+        width: 100%;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 14px;
+        padding: 12px 14px;
+        color: rgba(255, 255, 255, 0.9);
+        outline: none;
+        font-size: 14px;
+        transition:
+          border-color 0.18s ease,
+          background 0.18s ease;
+        font-family: "DM Sans", sans-serif;
+      }
+      textarea {
+        min-height: 112px;
+        resize: vertical;
+      }
+      .input:focus,
+      select:focus,
+      textarea:focus {
+        border-color: rgba(96, 165, 250, 0.55);
+        background: rgba(96, 165, 250, 0.07);
+      }
+      .hint {
+        margin-top: 8px;
+        font-size: 12px;
+        color: rgba(255, 255, 255, 0.45);
+        line-height: 1.5;
+      }
+      .row2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+
+      .mini-consultant {
+        position: sticky;
+        top: 92px;
+      }
+
+      .assistant {
+        padding: 18px;
+        display: grid;
+        gap: 12px;
+      }
+      .assistant-top {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .avatar {
+        width: 44px;
+        height: 44px;
+        border-radius: 14px;
+        background: rgba(96, 165, 250, 0.12);
+        border: 1px solid rgba(96, 165, 250, 0.25);
+        display: grid;
+        place-items: center;
+        position: relative;
+        overflow: hidden;
+      }
+      .avatar::before {
+        content: "";
+        position: absolute;
+        inset: -60%;
+        background: radial-gradient(
+          circle at 30% 30%,
+          rgba(96, 165, 250, 0.22),
+          transparent 60%
+        );
+      }
+      .avatar span {
+        position: relative;
+        z-index: 1;
+        font-family: "Sora", sans-serif;
+        font-weight: 900;
+        color: rgba(96, 165, 250, 0.95);
+      }
+      .assistant-title {
+        font-family: "Sora", sans-serif;
+        font-weight: 900;
+        letter-spacing: -0.3px;
+      }
+      .assistant-sub {
+        margin-top: 2px;
+        color: rgba(255, 255, 255, 0.52);
+        font-size: 12px;
+      }
+      .bubble {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        border-radius: 16px;
+        padding: 12px 12px;
+        color: rgba(255, 255, 255, 0.7);
+        line-height: 1.55;
+        font-size: 13px;
+        position: relative;
+      }
+      .bubble::after {
+        content: "";
+        position: absolute;
+        left: 18px;
+        top: -6px;
+        width: 12px;
+        height: 12px;
+        background: rgba(255, 255, 255, 0.03);
+        border-left: 1px solid rgba(255, 255, 255, 0.06);
+        border-top: 1px solid rgba(255, 255, 255, 0.06);
+        transform: rotate(45deg);
+      }
+      .quick {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .chip {
+        padding: 8px 10px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        color: rgba(255, 255, 255, 0.72);
+        font-weight: 800;
+        font-size: 12px;
+        cursor: pointer;
+        transition: 0.18s ease;
+        user-select: none;
+      }
+      .chip:hover {
+        border-color: rgba(96, 165, 250, 0.35);
+        background: rgba(96, 165, 250, 0.08);
+      }
+      .chip.active {
+        border-color: rgba(96, 165, 250, 0.5);
+        background: rgba(96, 165, 250, 0.12);
+        color: rgba(255, 255, 255, 0.92);
+      }
+
+      /* FAQ */
+      .faq {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+      details {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        border-radius: 18px;
+        padding: 14px 14px;
+        transition: border-color 0.18s ease;
+      }
+      details[open] {
+        border-color: rgba(96, 165, 250, 0.35);
+      }
+      summary {
+        cursor: pointer;
+        list-style: none;
+        font-weight: 900;
+        font-family: "Sora", sans-serif;
+        font-size: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      summary::-webkit-details-marker {
+        display: none;
+      }
+      .ans {
+        margin-top: 10px;
+        color: rgba(255, 255, 255, 0.6);
+        line-height: 1.6;
+        font-size: 14px;
+      }
+
+      /* Footer */
+      footer {
+        padding: 26px 0 38px;
+        border-top: 1px solid rgba(255, 255, 255, 0.06);
+        color: rgba(255, 255, 255, 0.45);
+        font-size: 13px;
+      }
+      .footer-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+
+      /* -----------------------------
+         Reveal animations
+      ------------------------------ */
+      .reveal {
+        opacity: 0;
+        transform: translateY(14px);
+        transition:
+          opacity 0.55s ease,
+          transform 0.55s ease;
+      }
+      .reveal.in {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      .delay-1 {
+        transition-delay: 0.05s;
+      }
+      .delay-2 {
+        transition-delay: 0.1s;
+      }
+      .delay-3 {
+        transition-delay: 0.15s;
+      }
+
+      /* -----------------------------
+         Responsive
+      ------------------------------ */
+      @media (max-width: 980px) {
+        .hero-grid {
+          grid-template-columns: 1fr;
+        }
+        .pricing {
+          grid-template-columns: 1fr;
+        }
+        .form-wrap {
+          grid-template-columns: 1fr;
+        }
+        .mini-consultant {
+          position: relative;
+          top: auto;
+        }
+        .features .feat,
+        .steps .step {
+          grid-column: span 6;
+        }
+        .proof .quote {
+          grid-column: span 12;
+        }
+        nav {
+          display: none;
+        }
+        .mobile-menu {
+          display: inline-flex;
+        }
+      }
+      @media (max-width: 560px) {
+        .features .feat,
+        .steps .step {
+          grid-column: span 12;
+        }
+        .row2 {
+          grid-template-columns: 1fr;
+        }
+        .hero-actions {
+          flex-direction: column;
+          align-items: stretch;
+        }
+        .btn {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="cursor-glow" aria-hidden="true"></div>
+
+    <header>
+      <div class="container hdr">
+        <a class="brand" href="#top" aria-label="ExPoint">
+          <div class="brand-badge" id="brandBadge">
+            <!-- Logo simples em SVG (troque pelo seu se quiser) -->
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.9"
+            >
+              <path d="M12 2.8a9.2 9.2 0 1 0 9.2 9.2" opacity="0.9" />
+              <path d="M12 6.8v6.0l4.0 2.2" />
+              <path d="M21.2 12a9.2 9.2 0 0 0-9.2-9.2" opacity="0.55" />
+              <circle cx="12" cy="12" r="1.2" />
+            </svg>
+          </div>
+          <div>
+            <div class="brand-name"><span>Ex</span>Point</div>
+            <div class="brand-sub">Controle de ponto com cara de produto</div>
+          </div>
+        </a>
+
+        <nav aria-label="Navegação">
+          <a class="navlink" href="#recursos">Recursos</a>
+          <a class="navlink" href="#como-funciona">Como funciona</a>
+          <a class="navlink" href="#depoimentos">Depoimentos</a>
+          <a class="navlink" href="#orcamento">Orçamento</a>
+          <a class="navlink" href="#faq">FAQ</a>
+        </nav>
+
+        <div class="hdr-cta">
+          <a class="btn btn-ghost" href="#orcamento">Ver valores</a>
+          <a class="btn btn-primary" href="#orcamento">Solicitar orçamento</a>
+          <button class="btn btn-ghost mobile-menu" id="btnMenu" type="button">
+            ☰
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Mobile drawer -->
+    <div id="drawer" style="display: none">
+      <div
+        style="
+          position: fixed;
+          inset: 0;
+          background: rgba(0, 0, 0, 0.6);
+          backdrop-filter: blur(8px);
+          z-index: 80;
+          display: grid;
+          place-items: center;
+          padding: 16px;
+        "
+      >
+        <div
+          class="cardx"
+          style="
+            width: min(520px, 100%);
+            padding: 18px;
+            border-radius: 22px;
+            background: rgba(10, 14, 24, 0.96);
+          "
+        >
+          <div
+            style="
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+              gap: 12px;
+            "
+          >
+            <div
+              style="
+                font-family: &quot;Sora&quot;, sans-serif;
+                font-weight: 900;
+              "
+            >
+              Menu
+            </div>
+            <button class="btn btn-ghost" id="btnCloseMenu" type="button">
+              Fechar
+            </button>
+          </div>
+          <div style="display: grid; gap: 10px; margin-top: 12px">
+            <a class="btn btn-ghost" href="#recursos" onclick="closeDrawer()"
+              >Recursos</a
+            >
+            <a
+              class="btn btn-ghost"
+              href="#como-funciona"
+              onclick="closeDrawer()"
+              >Como funciona</a
+            >
+            <a class="btn btn-ghost" href="#depoimentos" onclick="closeDrawer()"
+              >Depoimentos</a
+            >
+            <a class="btn btn-primary" href="#orcamento" onclick="closeDrawer()"
+              >Solicitar orçamento</a
+            >
+            <a class="btn btn-ghost" href="#faq" onclick="closeDrawer()">FAQ</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <main id="top">
+      <!-- HERO -->
+      <div class="hero">
+        <div class="container hero-grid">
+          <div class="reveal in">
+            <div class="pill">
+              <span class="dot" aria-hidden="true"></span>
+              Ponto online + banco de horas + relatórios — do jeitinho do RH
+            </div>
+
+            <h1>
+              Pare de “fechar ponto no susto”.<br />
+              <strong>ExPoint</strong> organiza a rotina e prova tudo com
+              clareza.
+            </h1>
+
+            <p>
+              O ExPoint simplifica marcações, ajustes, banco de horas e
+              relatórios — com experiência moderna e
+              <b>um fluxo que reduz erro</b>
+              (e dor de cabeça).
+            </p>
+
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="#orcamento">
+                Solicitar orçamento
+                <span aria-hidden="true">→</span>
+              </a>
+              <button class="btn btn-ghost" type="button" id="btnTour">
+                Ver mini demonstração
+              </button>
+            </div>
+
+            <div class="trust-row">
+              <div class="trust-item">✅ Implantação guiada</div>
+              <div class="trust-item">🔒 LGPD by design</div>
+              <div class="trust-item">⚡ Relatórios em 1 clique</div>
+            </div>
+          </div>
+
+          <div class="hero-card reveal in delay-2" id="tourTarget">
+            <div class="mini">
+              <div class="mini-top">
+                <div class="kpi">
+                  <div class="v" style="color: rgba(110, 231, 183, 0.95)">
+                    -42%
+                  </div>
+                  <div class="l">tempo no fechamento</div>
+                </div>
+                <div class="kpi">
+                  <div class="v" style="color: rgba(96, 165, 250, 0.95)">
+                    1 min
+                  </div>
+                  <div class="l">para gerar relatório</div>
+                </div>
+              </div>
+
+              <div class="mini-list" aria-label="Últimas marcações">
+                <div
+                  style="
+                    font-size: 11px;
+                    font-weight: 900;
+                    letter-spacing: 1px;
+                    text-transform: uppercase;
+                    color: rgba(255, 255, 255, 0.45);
+                    padding: 0 8px 8px;
+                  "
+                >
+                  “O sistema falando com você”
+                </div>
+
+                <div class="mini-row">
+                  <div>
+                    <div class="mini-name">“Hoje tem 3 ajustes pendentes.”</div>
+                    <div class="mini-sub">Quer aprovar tudo em lote?</div>
+                  </div>
+                  <span class="tag amber">Ajustes</span>
+                </div>
+
+                <div class="mini-row">
+                  <div>
+                    <div class="mini-name">“Banco de horas: +01:20”</div>
+                    <div class="mini-sub">Fecho sugerido: sexta, 18:10</div>
+                  </div>
+                  <span class="tag green">Banco</span>
+                </div>
+
+                <div class="mini-row">
+                  <div>
+                    <div class="mini-name">“Cerca virtual ativa.”</div>
+                    <div class="mini-sub">Marcação só no raio autorizado</div>
+                  </div>
+                  <span class="tag blue">Geo</span>
+                </div>
+              </div>
+
+              <div style="display: flex; gap: 10px; flex-wrap: wrap">
+                <a class="btn btn-primary" href="#orcamento" style="flex: 1">
+                  Quero isso na minha empresa
+                </a>
+                <a class="btn btn-ghost" href="#recursos" style="flex: 1">
+                  Ver recursos
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RECURSOS -->
+      <section id="recursos">
+        <div class="container">
+          <div class="section-title">
+            <div>
+              <h2 class="reveal">Recursos que reduzem retrabalho</h2>
+              <p class="reveal delay-1">
+                Feito para o dia-a-dia: menos planilhas, menos “ajuste manual”,
+                mais rastreabilidade.
+              </p>
+            </div>
+          </div>
+
+          <div class="grid features">
+            <div class="cardx feat reveal">
+              <div class="ico">📍</div>
+              <h3>Geolocalização & Cerca virtual</h3>
+              <p>
+                Defina onde pode bater ponto e tenha registro de localização
+                para auditoria e gestão.
+              </p>
+            </div>
+
+            <div class="cardx feat reveal delay-1">
+              <div class="ico">🧠</div>
+              <h3>Banco de horas inteligente</h3>
+              <p>
+                Calcula diferença automaticamente e destaca inconsistências
+                antes do fechamento.
+              </p>
+            </div>
+
+            <div class="cardx feat reveal delay-2">
+              <div class="ico">🧾</div>
+              <h3>Relatórios em 1 clique</h3>
+              <p>
+                Resumo por colaborador, período, extras e histórico. Exportação
+                pronta pra enviar.
+              </p>
+            </div>
+
+            <div class="cardx feat reveal">
+              <div class="ico">✅</div>
+              <h3>Ajustes com aprovação</h3>
+              <p>
+                Solicitação com motivo, auditoria e aprovação/rejeição. Chega de
+                “me manda no Whats”.
+              </p>
+            </div>
+
+            <div class="cardx feat reveal delay-1">
+              <div class="ico">📱</div>
+              <h3>Mobile e Desktop</h3>
+              <p>
+                Experiência responsiva e rápida. Seu RH não precisa “aprender
+                sistema complicado”.
+              </p>
+            </div>
+
+            <div class="cardx feat reveal delay-2">
+              <div class="ico">🔒</div>
+              <h3>LGPD by design</h3>
+              <p>
+                Permissões por perfil, trilha de auditoria e boas práticas para
+                proteger dados sensíveis.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- COMO FUNCIONA -->
+      <section id="como-funciona">
+        <div class="container">
+          <div class="section-title">
+            <div>
+              <h2 class="reveal">Como funciona (sem enrolação)</h2>
+              <p class="reveal delay-1">
+                Três passos. E o ExPoint vai te guiando no caminho — igual um
+                copiloto.
+              </p>
+            </div>
+          </div>
+
+          <div class="grid steps">
+            <div class="cardx step reveal">
+              <div class="n">PASSO 01</div>
+              <h3>Você define suas regras</h3>
+              <p>
+                Jornada, tolerâncias e políticas de ajuste. O sistema vira o
+                “guardião” dessas regras.
+              </p>
+            </div>
+            <div class="cardx step reveal delay-1">
+              <div class="n">PASSO 02</div>
+              <h3>Time registra e solicita ajustes</h3>
+              <p>
+                Marcações claras. Ajustes com justificativa e histórico — nada
+                some.
+              </p>
+            </div>
+            <div class="cardx step reveal delay-2">
+              <div class="n">PASSO 03</div>
+              <h3>RH fecha com confiança</h3>
+              <p>
+                Relatórios prontos, banco de horas transparente e sinalização de
+                inconsistências.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- DEPOIMENTOS -->
+      <section id="depoimentos">
+        <div class="container">
+          <div class="section-title">
+            <div>
+              <h2 class="reveal">O que muda na prática</h2>
+              <p class="reveal delay-1">
+                A sensação é: “parece que o sistema trabalha comigo”.
+              </p>
+            </div>
+          </div>
+
+          <div class="grid proof">
+            <div class="cardx quote reveal">
+              <div class="top">
+                <div>
+                  <div class="name">Valdinei Oliveira</div>
+                  <div class="role">Operações · Grupo Shueng</div>
+                </div>
+                <div class="pill" style="gap: 8px">
+                  ⭐⭐⭐⭐⭐
+                  <span
+                    style="color: rgba(255, 255, 255, 0.45); font-weight: 800"
+                    >(5/5)</span
+                  >
+                </div>
+              </div>
+              <blockquote>
+                “O processo ficou mais rápido, e o RH parou de correr atrás de
+                ajuste. A conferência ficou muito mais simples.”
+              </blockquote>
+            </div>
+
+            <div class="cardx quote reveal delay-1">
+              <div class="top">
+                <div>
+                  <div class="name">Luciana Castro</div>
+                  <div class="role">RH · Impacto Group</div>
+                </div>
+                <div class="pill" style="gap: 8px">⚡ Economia de tempo</div>
+              </div>
+              <blockquote>
+                “A rotina virou previsível. O sistema mostra o que falta, o que
+                está estranho e o que precisa de aprovação.”
+              </blockquote>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PREÇO + CTA -->
+      <section id="orcamento">
+        <div class="container">
+          <div class="section-title">
+            <div>
+              <h2 class="reveal">Solicite orçamento (rápido e sem suspense)</h2>
+              <p class="reveal delay-1">
+                Responda algumas perguntas e eu te devolvo uma proposta alinhada
+                ao seu cenário.
+              </p>
+            </div>
+          </div>
+
+          <div class="pricing">
+            <div class="cardx price-card reveal">
+              <div class="pill">
+                <span class="dot" aria-hidden="true"></span>
+                Proposta personalizada por tamanho e necessidade
+              </div>
+
+              <div class="price">
+                <div class="from">A partir de</div>
+                <div class="val">R$ 69</div>
+                <div class="per">/ mês*</div>
+              </div>
+
+              <div class="bullets">
+                <div class="b">
+                  <i></i>
+                  <div>Implantação guiada e checklist de go-live</div>
+                </div>
+                <div class="b">
+                  <i></i>
+                  <div>Treinamento e boas práticas de fechamento</div>
+                </div>
+                <div class="b">
+                  <i></i>
+                  <div>Suporte e melhorias contínuas</div>
+                </div>
+              </div>
+
+              <div class="hint" style="margin-top: 12px">
+                * Valor ilustrativo para referência. O orçamento final depende
+                de colaboradores, módulos e regras.
+              </div>
+
+              <div
+                style="
+                  display: flex;
+                  gap: 10px;
+                  flex-wrap: wrap;
+                  margin-top: 14px;
+                "
+              >
+                <button
+                  class="btn btn-primary"
+                  type="button"
+                  id="btnScrollForm"
+                  style="flex: 1"
+                >
+                  Preencher formulário
+                </button>
+                <a class="btn btn-ghost" href="#faq" style="flex: 1"
+                  >Tirar dúvidas</a
+                >
+              </div>
+            </div>
+
+            <div class="form-wrap">
+              <div class="cardx form-card reveal delay-1" id="formCard">
+                <h3>Formulário de orçamento</h3>
+                <p id="formLead">
+                  Prometo ser breve. Quanto mais claro você for, mais precisa
+                  fica a proposta.
+                </p>
+
+                <form id="quoteForm">
+                  <div class="row2">
+                    <div class="field">
+                      <label class="label" for="nome">Nome *</label>
+                      <input
+                        class="input"
+                        id="nome"
+                        name="nome"
+                        required
+                        placeholder="Seu nome"
+                      />
+                    </div>
+                    <div class="field">
+                      <label class="label" for="funcao">Função *</label>
+                      <select id="funcao" name="funcao" required>
+                        <option value="" selected disabled>Selecione</option>
+                        <option>Proprietário(a)/Diretor(a)</option>
+                        <option>RH</option>
+                        <option>DP</option>
+                        <option>Financeiro</option>
+                        <option>TI</option>
+                        <option>Contabilidade</option>
+                        <option>Jurídico</option>
+                        <option>Outro</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="row2">
+                    <div class="field">
+                      <label class="label" for="email">E-mail *</label>
+                      <input
+                        class="input"
+                        id="email"
+                        name="email"
+                        type="email"
+                        required
+                        placeholder="voce@empresa.com"
+                      />
+                    </div>
+                    <div class="field">
+                      <label class="label" for="telefone"
+                        >Telefone/WhatsApp *</label
+                      >
+                      <input
+                        class="input"
+                        id="telefone"
+                        name="telefone"
+                        required
+                        placeholder="(00) 00000-0000"
+                      />
+                    </div>
+                  </div>
+
+                  <div class="row2">
+                    <div class="field">
+                      <label class="label" for="empresa">Empresa *</label>
+                      <input
+                        class="input"
+                        id="empresa"
+                        name="empresa"
+                        required
+                        placeholder="Nome da empresa"
+                      />
+                    </div>
+                    <div class="field">
+                      <label class="label" for="qtd">Colaboradores *</label>
+                      <select id="qtd" name="qtd" required>
+                        <option value="" selected disabled>Selecione</option>
+                        <option value="1-10">1 a 10</option>
+                        <option value="11-20">11 a 20</option>
+                        <option value="21-50">21 a 50</option>
+                        <option value="51-100">51 a 100</option>
+                        <option value="101-500">101 a 500</option>
+                        <option value="500+">Mais de 500</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="field">
+                    <label class="label"
+                      >Você quer qual “modo” do ExPoint? *</label
+                    >
+                    <div
+                      class="quick"
+                      id="modeChips"
+                      role="group"
+                      aria-label="Modo"
+                    >
+                      <div class="chip" data-mode="mobile">
+                        Mobile (externos)
+                      </div>
+                      <div class="chip" data-mode="desktop">
+                        Desktop (interno)
+                      </div>
+                      <div class="chip" data-mode="hibrido">Híbrido</div>
+                      <div class="chip" data-mode="rep">
+                        Tenho relógio (REP)
+                      </div>
+                    </div>
+                    <input type="hidden" id="modo" name="modo" required />
+                    <div class="hint" id="modeHint">
+                      Dica: “Híbrido” é o mais comum para equipes internas +
+                      externas.
+                    </div>
+                  </div>
+
+                  <div class="field">
+                    <label class="label" for="objetivo"
+                      >Qual dor você quer matar primeiro?</label
+                    >
+                    <textarea
+                      id="objetivo"
+                      name="objetivo"
+                      placeholder="Ex: horas extras indevidas, ajustes por esquecimento, fechamento demorado..."
+                    ></textarea>
+                    <div class="hint" id="objectiveHint">
+                      Isso ajuda eu montar a proposta certa.
+                    </div>
+                  </div>
+
+                  <button
+                    class="btn btn-primary"
+                    style="width: 100%; margin-top: 8px"
+                    type="submit"
+                    id="btnSend"
+                  >
+                    Enviar e solicitar orçamento
+                    <span aria-hidden="true">→</span>
+                  </button>
+
+                  <div class="hint" style="margin-top: 10px">
+                    Ao enviar, você concorda em receber contato sobre sua
+                    solicitação. (Sem spam.)
+                  </div>
+
+                  <div
+                    id="formMsg"
+                    style="
+                      display: none;
+                      margin-top: 12px;
+                      padding: 12px 14px;
+                      border-radius: 14px;
+                      background: rgba(16, 185, 129, 0.12);
+                      border: 1px solid rgba(16, 185, 129, 0.25);
+                      color: rgba(110, 231, 183, 0.95);
+                      font-weight: 800;
+                      line-height: 1.5;
+                    "
+                  ></div>
+                </form>
+              </div>
+
+              <div
+                class="cardx assistant mini-consultant reveal delay-2"
+                id="assistantCard"
+              >
+                <div class="assistant-top">
+                  <div class="avatar"><span>XP</span></div>
+                  <div>
+                    <div class="assistant-title" id="asTitle">
+                      Seu “copiloto”
+                    </div>
+                    <div class="assistant-sub" id="asSub">
+                      Vou ajustar o ExPoint ao seu cenário.
+                    </div>
+                  </div>
+                </div>
+
+                <div class="bubble" id="asBubble">
+                  Me diz uma coisa: quantos colaboradores você tem hoje?
+                </div>
+
+                <div class="quick" id="asQuick">
+                  <div class="chip" data-qtd="1-10">1 a 10</div>
+                  <div class="chip" data-qtd="21-50">21 a 50</div>
+                  <div class="chip" data-qtd="51-100">51 a 100</div>
+                  <div class="chip" data-qtd="500+">500+</div>
+                </div>
+
+                <div
+                  class="bubble"
+                  style="
+                    border-radius: 18px;
+                    background: rgba(255, 255, 255, 0.02);
+                  "
+                  id="asOffer"
+                >
+                  Se você preencher o formulário, eu te devolvo uma proposta
+                  com:
+                  <b>módulos recomendados</b> + <b>estimativa</b> +
+                  <b>próximos passos</b>.
+                </div>
+
+                <button class="btn btn-primary" type="button" id="btnFocusForm">
+                  Quero minha proposta
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FAQ -->
+      <section id="faq">
+        <div class="container">
+          <div class="section-title">
+            <div>
+              <h2 class="reveal">Perguntas frequentes</h2>
+              <p class="reveal delay-1">
+                Sem letras miúdas: aqui vai o que todo mundo pergunta antes de
+                fechar.
+              </p>
+            </div>
+          </div>
+
+          <div class="faq">
+            <details class="reveal">
+              <summary>
+                O ExPoint serve só com celular?
+                <span aria-hidden="true">＋</span>
+              </summary>
+              <div class="ans">
+                Sim. E também funciona no desktop. Você pode usar mobile
+                (externos), desktop (internos) ou híbrido.
+              </div>
+            </details>
+
+            <details class="reveal delay-1">
+              <summary>
+                Dá para controlar banco de horas?
+                <span aria-hidden="true">＋</span>
+              </summary>
+              <div class="ans">
+                Sim. Ele calcula o saldo e evidencia diferenças por dia/período,
+                ajudando a evitar pagamento indevido.
+              </div>
+            </details>
+
+            <details class="reveal">
+              <summary>
+                Como ficam ajustes por esquecimento?
+                <span aria-hidden="true">＋</span>
+              </summary>
+              <div class="ans">
+                O colaborador solicita com motivo. O RH aprova/rejeita e fica
+                tudo auditável.
+              </div>
+            </details>
+
+            <details class="reveal delay-1">
+              <summary>
+                Quanto tempo para implantar?
+                <span aria-hidden="true">＋</span>
+              </summary>
+              <div class="ans">
+                Depende do tamanho e das regras, mas o fluxo é guiado:
+                configuração, teste e go-live.
+              </div>
+            </details>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="container footer-row">
+        <div>
+          © <span id="year"></span> ExPoint · Todos os direitos reservados
+        </div>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap">
+          <a class="navlink" href="#orcamento">Solicitar orçamento</a>
+          <a class="navlink" href="#recursos">Recursos</a>
+          <a class="navlink" href="#faq">FAQ</a>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      // -----------------------------
+      // Cursor glow (segue o mouse na tela toda)
+      // -----------------------------
+      (function cursorGlow() {
+        const root = document.documentElement;
+        let raf = null;
+
+        window.addEventListener("mousemove", (e) => {
+          if (raf) return;
+          raf = requestAnimationFrame(() => {
+            root.style.setProperty("--mx", e.clientX + "px");
+            root.style.setProperty("--my", e.clientY + "px");
+            raf = null;
+          });
+        });
+
+        // em touch, coloca o glow no centro
+        window.addEventListener(
+          "touchstart",
+          () => {
+            root.style.setProperty("--mx", "50vw");
+            root.style.setProperty("--my", "30vh");
+          },
+          { passive: true },
+        );
+      })();
+
+      // -----------------------------
+      // Reveal on scroll
+      // -----------------------------
+      (function reveal() {
+        const els = document.querySelectorAll(".reveal");
+        const io = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((en) => {
+              if (en.isIntersecting) {
+                en.target.classList.add("in");
+                io.unobserve(en.target);
+              }
+            });
+          },
+          { threshold: 0.12 },
+        );
+        els.forEach((el) => io.observe(el));
+      })();
+
+      // -----------------------------
+      // Card light follow (hover highlight)
+      // -----------------------------
+      (function cardLight() {
+        document.querySelectorAll(".cardx").forEach((card) => {
+          card.addEventListener("mousemove", (e) => {
+            const r = card.getBoundingClientRect();
+            const x = ((e.clientX - r.left) / r.width) * 100;
+            const y = ((e.clientY - r.top) / r.height) * 100;
+            card.style.setProperty("--lx", x + "%");
+            card.style.setProperty("--ly", y + "%");
+          });
+        });
+      })();
+
+      // -----------------------------
+      // Mobile drawer
+      // -----------------------------
+      const drawer = document.getElementById("drawer");
+      const btnMenu = document.getElementById("btnMenu");
+      const btnClose = document.getElementById("btnCloseMenu");
+
+      function openDrawer() {
+        drawer.style.display = "block";
+        document.body.style.overflow = "hidden";
+      }
+      function closeDrawer() {
+        drawer.style.display = "none";
+        document.body.style.overflow = "";
+      }
+      btnMenu?.addEventListener("click", openDrawer);
+      btnClose?.addEventListener("click", closeDrawer);
+      drawer?.addEventListener("click", (e) => {
+        if (e.target === drawer.firstElementChild) closeDrawer();
+      });
+      window.closeDrawer = closeDrawer;
+
+      // -----------------------------
+      // Smooth scroll helpers
+      // -----------------------------
+      document
+        .getElementById("btnScrollForm")
+        ?.addEventListener("click", () => {
+          document
+            .getElementById("formCard")
+            .scrollIntoView({ behavior: "smooth", block: "center" });
+        });
+      document.getElementById("btnFocusForm")?.addEventListener("click", () => {
+        document
+          .getElementById("formCard")
+          .scrollIntoView({ behavior: "smooth", block: "center" });
+        setTimeout(() => document.getElementById("nome")?.focus(), 250);
+      });
+      document.getElementById("btnTour")?.addEventListener("click", () => {
+        document
+          .getElementById("tourTarget")
+          .scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+
+      // -----------------------------
+      // Assistente (conversa + personaliza)
+      // -----------------------------
+      const asBubble = document.getElementById("asBubble");
+      const asOffer = document.getElementById("asOffer");
+      const qtdSelect = document.getElementById("qtd");
+      const modeHidden = document.getElementById("modo");
+      const modeHint = document.getElementById("modeHint");
+      const formLead = document.getElementById("formLead");
+
+      function setAssistantMessage(msg) {
+        asBubble.textContent = msg;
+      }
+
+      // Quick qtd chips -> preenche select
+      document.getElementById("asQuick")?.addEventListener("click", (e) => {
+        const chip = e.target.closest(".chip");
+        if (!chip) return;
+        const qtd = chip.getAttribute("data-qtd");
+        if (!qtd) return;
+
+        // ativa visual
+        document
+          .querySelectorAll("#asQuick .chip")
+          .forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+
+        // seta select
+        qtdSelect.value = qtd;
+        qtdSelect.dispatchEvent(new Event("change"));
+
+        // fala algo
+        const msgMap = {
+          "1-10":
+            "Boa! Pra times pequenos dá pra deixar tudo super redondo e simples.",
+          "21-50":
+            "Perfeito. Nessa faixa o ExPoint costuma eliminar muita planilha.",
+          "51-100":
+            "Top. Aqui o ganho maior é padronizar ajustes e banco de horas.",
+          "500+":
+            "Entendi. Vou pensar em governança, permissões e relatórios mais robustos.",
+        };
+        setAssistantMessage(
+          msgMap[qtd] || "Anotado! Agora me diz como vocês batem ponto hoje.",
+        );
+
+        // Atualiza lead do form
+        formLead.textContent =
+          "Show — agora eu já consigo estimar melhor. Falta pouco pra sua proposta.";
+      });
+
+      // Select qtd -> ajusta “pitch”
+      qtdSelect?.addEventListener("change", () => {
+        const v = qtdSelect.value;
+        if (!v) return;
+        if (v === "500+") {
+          asOffer.innerHTML =
+            "Se você preencher o formulário, eu te devolvo uma proposta com: <b>governança</b>, <b>perfis</b> e <b>fluxo de aprovação</b> do tamanho da sua operação.";
+        } else {
+          asOffer.innerHTML =
+            "Se você preencher o formulário, eu te devolvo uma proposta com: <b>módulos recomendados</b> + <b>estimativa</b> + <b>próximos passos</b>.";
+        }
+      });
+
+      // Mode chips (obrigatório)
+      document.getElementById("modeChips")?.addEventListener("click", (e) => {
+        const chip = e.target.closest(".chip");
+        if (!chip) return;
+        const mode = chip.getAttribute("data-mode");
+        if (!mode) return;
+
+        document
+          .querySelectorAll("#modeChips .chip")
+          .forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+
+        modeHidden.value = mode;
+
+        const map = {
+          mobile:
+            "Boa. Vou priorizar geolocalização, cerca virtual e modo rápido de marcação.",
+          desktop:
+            "Perfeito. Vou priorizar fluxo de RH, relatórios e fechamento.",
+          hibrido:
+            "Ótimo — é o combo mais comum. Vou equilibrar mobile + gestão do RH.",
+          rep: "Beleza! Vou considerar integração/uso com relógio e tratativas.",
+        };
+        modeHint.textContent = map[mode] || "Escolha anotada.";
+        setAssistantMessage(
+          "Fechado. Agora é só você mandar seus dados que eu monto a proposta.",
+        );
+      });
+
+      // -----------------------------
+      // Form submit (demo)
+      // Troque por fetch pro seu backend / CRM quando quiser.
+      // -----------------------------
+      const form = document.getElementById("quoteForm");
+      const formMsg = document.getElementById("formMsg");
+      const btnSend = document.getElementById("btnSend");
+
+      function validateRequiredMode() {
+        if (!modeHidden.value) {
+          modeHint.textContent =
+            "Escolha um modo acima para eu montar a proposta certa 🙂";
+          modeHint.style.color = "rgba(253,230,138,0.95)";
+          setAssistantMessage(
+            "Ops — falta você escolher o modo (Mobile, Desktop, Híbrido ou REP).",
+          );
+          document
+            .getElementById("modeChips")
+            .scrollIntoView({ behavior: "smooth", block: "center" });
+          return false;
+        }
+        modeHint.style.color = "rgba(255,255,255,0.45)";
+        return true;
+      }
+
+      form?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        formMsg.style.display = "none";
+
+        if (!validateRequiredMode()) return;
+
+        btnSend.disabled = true;
+        btnSend.textContent = "Enviando...";
+
+        // Simula envio
+        const payload = Object.fromEntries(new FormData(form).entries());
+
+        // EXEMPLO de envio real:
+        // await fetch("http://localhost:55000/api/leads", {
+        //   method: "POST",
+        //   headers: { "Content-Type": "application/json" },
+        //   body: JSON.stringify(payload),
+        // });
+
+        await new Promise((r) => setTimeout(r, 850));
+
+        const nice =
+          payload.qtd === "500+"
+            ? "Perfeito! Vou preparar uma proposta com governança e relatórios avançados."
+            : "Show! Vou preparar sua proposta com módulos recomendados e estimativa.";
+
+        formMsg.innerHTML =
+          "✅ Recebido! " +
+          nice +
+          "<br/>Agora é com a gente — em breve te chamamos no Whats/E-mail.";
+        formMsg.style.display = "block";
+
+        setAssistantMessage(
+          "Recebi! Agora eu vou fazer a proposta mais certeira possível.",
+        );
+        btnSend.disabled = false;
+        btnSend.textContent = "Enviar e solicitar orçamento →";
+
+        // opcional: reset parcial
+        // form.reset();
+        // document.querySelectorAll("#modeChips .chip").forEach((c) => c.classList.remove("active"));
+        // modeHidden.value = "";
+      });
+
+      // valida modo ao tentar sair do campo
+      document.getElementById("modo")?.addEventListener("invalid", (e) => {
+        e.preventDefault();
+        validateRequiredMode();
+      });
+
+      // -----------------------------
+      // Footer year
+      // -----------------------------
+      document.getElementById("year").textContent = new Date().getFullYear();
+
+      // -----------------------------
+      // (Opcional) Logo badge micro-parallax follow mouse
+      // -----------------------------
+    </script>
+  </body>
+</html>

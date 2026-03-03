@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ExPoint — Pagamento confirmado</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=DM+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        background: #06090f;
+        color: #f1f5f9;
+        font-family: "DM Sans", sans-serif;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+      }
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background: radial-gradient(
+          ellipse 70% 60% at 50% 40%,
+          rgba(16, 185, 129, 0.08) 0%,
+          transparent 60%
+        );
+        pointer-events: none;
+      }
+      .card {
+        max-width: 460px;
+        width: 100%;
+        background: rgba(255, 255, 255, 0.035);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 24px;
+        padding: 48px 36px;
+        text-align: center;
+        animation: fadeUp 0.5s ease;
+      }
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(16px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .icon {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background: rgba(16, 185, 129, 0.1);
+        border: 2px solid rgba(16, 185, 129, 0.3);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 36px;
+        margin: 0 auto 24px;
+        animation: popIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.2s both;
+      }
+      @keyframes popIn {
+        from {
+          opacity: 0;
+          transform: scale(0.5);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+
+      h1 {
+        font-family: "Sora", sans-serif;
+        font-size: 24px;
+        font-weight: 800;
+        margin-bottom: 12px;
+      }
+      p {
+        font-size: 14px;
+        color: rgba(255, 255, 255, 0.5);
+        line-height: 1.7;
+        margin-bottom: 8px;
+      }
+      .highlight {
+        color: #6ee7b7;
+        font-weight: 600;
+      }
+
+      .divider {
+        height: 1px;
+        background: rgba(255, 255, 255, 0.07);
+        margin: 28px 0;
+      }
+
+      .steps {
+        text-align: left;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        margin-bottom: 28px;
+      }
+      .step {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+      }
+      .step-num {
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        background: rgba(37, 99, 235, 0.15);
+        border: 1px solid rgba(37, 99, 235, 0.3);
+        color: #60a5fa;
+        font-size: 12px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        margin-top: 1px;
+      }
+      .step-text {
+        font-size: 13px;
+        color: rgba(255, 255, 255, 0.6);
+        line-height: 1.5;
+      }
+      .step-text strong {
+        color: #f1f5f9;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+        padding: 14px;
+        border-radius: 14px;
+        border: none;
+        background: #2563eb;
+        color: #fff;
+        font-family: "Sora", sans-serif;
+        font-size: 15px;
+        font-weight: 700;
+        cursor: pointer;
+        text-decoration: none;
+        transition: all 0.2s;
+      }
+      .btn:hover {
+        background: #1d4ed8;
+        transform: translateY(-1px);
+        box-shadow: 0 8px 24px rgba(37, 99, 235, 0.3);
+      }
+
+      .pending-badge {
+        display: inline-block;
+        background: rgba(245, 158, 11, 0.1);
+        border: 1px solid rgba(245, 158, 11, 0.25);
+        color: #fde68a;
+        border-radius: 8px;
+        padding: 4px 12px;
+        font-size: 12px;
+        font-weight: 700;
+        margin-bottom: 16px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card" id="card">
+      <!-- Preenchido via JS dependendo do status -->
+    </div>
+
+    <script>
+      const params = new URLSearchParams(location.search);
+      const method = params.get("method") || "card";
+      const status = params.get("status") || "approved";
+      const card = document.getElementById("card");
+
+      if (status === "pending") {
+        card.innerHTML = `
+      <div class="icon">⏳</div>
+      <span class="pending-badge">Pagamento em análise</span>
+      <h1>Quase lá!</h1>
+      <p>Seu pagamento está sendo processado. Assim que confirmado, seu acesso será liberado automaticamente.</p>
+      <div class="divider"></div>
+      <p style="font-size:12px;">Dúvidas? <span class="highlight">suporte@expoint.com.br</span></p>
+    `;
+      } else {
+        card.innerHTML = `
+      <div class="icon">✅</div>
+      <h1>Pagamento confirmado!</h1>
+      <p>Sua conta foi criada e o acesso ao <span class="highlight">ExPoint</span> está liberado.</p>
+
+      <div class="divider"></div>
+
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-text"><strong>Acesse o painel</strong> com o e-mail e senha que você cadastrou.</div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-text"><strong>Cadastre seus funcionários</strong> na aba Funcionários do painel.</div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-text"><strong>Configure o tablet</strong> de ponto apontando para o endereço do sistema.</div>
+        </div>
+      </div>
+
+      <a class="btn" href="./index.html">
+        Acessar o painel →
+      </a>
+
+      <p style="margin-top:16px;font-size:12px;">
+        Dúvidas? <span class="highlight">suporte@expoint.com.br</span>
+      </p>
+    `;
+      }
+    </script>
+  </body>
+</html>

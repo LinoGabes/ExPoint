@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, user-scalable=no"
+    />
+    <title>ExPoint — Terminal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="tablet-login.css" />
+  </head>
+  <body>
+    <div class="logo">
+      <div class="logo-icon">
+        <svg
+          width="46"
+          height="46"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+        >
+          <circle cx="12" cy="12" r="9" />
+          <polyline points="12 7 12 12 15 15" />
+        </svg>
+      </div>
+      <h1>ExPoint</h1>
+      <p>Terminal de registro de ponto</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">👤 Identificação do Funcionário</div>
+      <div id="error-box" class="error-box"></div>
+      <form onsubmit="doLogin(event)">
+        <div class="field">
+          <label>CPF ou Matrícula</label>
+          <input
+            type="text"
+            id="identifier"
+            placeholder="000.000.000-00 ou matrícula"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="none"
+            inputmode="numeric"
+            required
+          />
+        </div>
+        <div class="field">
+          <label>Senha</label>
+          <div class="input-wrap">
+            <input
+              type="password"
+              id="password"
+              placeholder="••••••••"
+              autocomplete="current-password"
+              required
+            />
+            <button type="button" class="eye-btn" onclick="togglePass()">
+              <svg
+                id="eye-icon"
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <button class="btn-login" type="submit" id="login-btn">
+          <span class="spin" id="spin"></span>
+          <span id="btn-text">Entrar</span>
+        </button>
+      </form>
+    </div>
+
+    <div class="clock-bar">
+      <time id="clock">--:--:--</time>
+    </div>
+
+    <script src="tablet-login.js"></script>
+  </body>
+</html>

@@ -1,0 +1,5 @@
+-> Calendário com feriados
+-> Justificativas lançadas, marcações rejeitadas, afastamento
+-> Perfil da empresa, no qual pode alterar a senha de login -> senha/confirmar senha = joga pro banco de dados a nova senha.
+-> Integração com a folha
+-> Criar equipes (com supervisor e colaboradores, onde o supervisor "no acesso pessoal" pode aprovar ou recusar os ajustes de ponto)

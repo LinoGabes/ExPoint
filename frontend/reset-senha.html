@@ -1,0 +1,563 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ExPoint — Redefinir Senha</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="index.css" />
+    <style>
+      /* Estados da página de reset */
+      .reset-step {
+        display: none;
+      }
+      .reset-step.active {
+        display: block;
+      }
+
+      .success-icon {
+        width: 64px;
+        height: 64px;
+        background: rgba(34, 197, 94, 0.12);
+        border: 2px solid rgba(34, 197, 94, 0.3);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 20px;
+        font-size: 28px;
+      }
+      .error-icon {
+        width: 64px;
+        height: 64px;
+        background: rgba(239, 68, 68, 0.12);
+        border: 2px solid rgba(239, 68, 68, 0.3);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 20px;
+        font-size: 28px;
+      }
+      .result-title {
+        font-size: 18px;
+        font-weight: 700;
+        text-align: center;
+        margin-bottom: 10px;
+      }
+      .result-msg {
+        font-size: 13.5px;
+        color: rgba(255, 255, 255, 0.55);
+        text-align: center;
+        line-height: 1.6;
+        margin-bottom: 24px;
+      }
+      .back-link {
+        display: block;
+        text-align: center;
+        font-size: 13px;
+        color: rgba(255, 255, 255, 0.4);
+        text-decoration: none;
+        margin-top: 18px;
+        transition: color 0.2s;
+      }
+      .back-link:hover {
+        color: #60a5fa;
+      }
+
+      /* Indicador de força da senha */
+      .strength-bar {
+        height: 4px;
+        border-radius: 2px;
+        background: rgba(255, 255, 255, 0.08);
+        margin-top: 8px;
+        overflow: hidden;
+      }
+      .strength-fill {
+        height: 100%;
+        border-radius: 2px;
+        transition:
+          width 0.3s,
+          background 0.3s;
+        width: 0%;
+      }
+      .strength-label {
+        font-size: 11px;
+        margin-top: 4px;
+        color: rgba(255, 255, 255, 0.4);
+      }
+
+      /* Badge de aviso */
+      .info-badge {
+        background: rgba(37, 99, 235, 0.1);
+        border: 1px solid rgba(37, 99, 235, 0.2);
+        border-radius: 10px;
+        padding: 12px 14px;
+        font-size: 12.5px;
+        color: rgba(255, 255, 255, 0.6);
+        line-height: 1.5;
+        margin-bottom: 20px;
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+      }
+      .info-badge-icon {
+        font-size: 16px;
+        flex-shrink: 0;
+        margin-top: 1px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="transition-overlay" aria-hidden="true">
+      <div id="transition-dot"></div>
+    </div>
+
+    <div class="wrapper">
+      <!-- Logo / Brand -->
+      <div class="logo">
+        <div class="expoint-brand" id="expointBrand">
+          <div class="expoint-mark" aria-hidden="true">
+            <svg
+              id="expointLogo"
+              viewBox="0 0 120 120"
+              role="img"
+              aria-label="Logo ExPoint"
+            >
+              <defs>
+                <radialGradient id="ex_g1" cx="30%" cy="25%" r="80%">
+                  <stop offset="0%" stop-color="#60a5fa" stop-opacity="0.35" />
+                  <stop offset="55%" stop-color="#2563eb" stop-opacity="0.18" />
+                  <stop offset="100%" stop-color="#0b1222" stop-opacity="0" />
+                </radialGradient>
+                <linearGradient id="ex_g2" x1="0" x2="1">
+                  <stop offset="0" stop-color="#60a5fa" />
+                  <stop offset="1" stop-color="#2563eb" />
+                </linearGradient>
+              </defs>
+              <rect
+                x="10"
+                y="10"
+                width="100"
+                height="100"
+                rx="26"
+                fill="url(#ex_g1)"
+                stroke="rgba(96,165,250,.35)"
+              />
+              <path
+                d="M30 35 L90 95"
+                stroke="rgba(96,165,250,.18)"
+                stroke-width="10"
+                stroke-linecap="round"
+              />
+              <path
+                d="M90 35 L30 95"
+                stroke="rgba(37,99,235,.14)"
+                stroke-width="10"
+                stroke-linecap="round"
+              />
+              <circle
+                cx="60"
+                cy="60"
+                r="26"
+                fill="rgba(255,255,255,0.02)"
+                stroke="url(#ex_g2)"
+                stroke-width="3"
+              />
+              <g
+                opacity="0.65"
+                stroke="rgba(255,255,255,0.35)"
+                stroke-linecap="round"
+              >
+                <line x1="60" y1="38" x2="60" y2="41" />
+                <line x1="60" y1="79" x2="60" y2="82" />
+                <line x1="38" y1="60" x2="41" y2="60" />
+                <line x1="79" y1="60" x2="82" y2="60" />
+              </g>
+              <g id="ex_hands" transform="translate(60 60)">
+                <line
+                  id="ex_handMain"
+                  x1="0"
+                  y1="4"
+                  x2="0"
+                  y2="-18"
+                  stroke="#60a5fa"
+                  stroke-width="4"
+                  stroke-linecap="round"
+                />
+                <line
+                  id="ex_handSmall"
+                  x1="0"
+                  y1="3"
+                  x2="0"
+                  y2="-12"
+                  stroke="#2563eb"
+                  stroke-width="3"
+                  stroke-linecap="round"
+                  opacity="0.9"
+                />
+                <circle
+                  r="4.2"
+                  fill="#0b1222"
+                  stroke="rgba(96,165,250,.7)"
+                  stroke-width="2"
+                />
+              </g>
+            </svg>
+          </div>
+          <div class="expoint-word">
+            <h1 class="expoint-title" aria-label="ExPoint">
+              <span class="ex">Ex</span><span class="point">Point</span>
+            </h1>
+            <p class="expoint-sub">Sistema de registro de ponto eletrônico</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card -->
+      <div class="card">
+        <!-- ── STEP 1: Formulário de redefinição ── -->
+        <div class="reset-step active" id="step-form">
+          <h2 style="font-size: 18px; font-weight: 700; margin-bottom: 6px">
+            Redefinir Senha
+          </h2>
+          <p
+            style="
+              font-size: 13px;
+              color: rgba(255, 255, 255, 0.45);
+              margin-bottom: 20px;
+            "
+          >
+            Informe seu CPF ou matrícula e escolha uma nova senha. A empresa
+            precisará aprovar a solicitação.
+          </p>
+
+          <div class="info-badge">
+            <span class="info-badge-icon">🔐</span>
+            <span
+              >A nova senha só será ativada após a
+              <strong>aprovação da empresa</strong>. Você receberá a confirmação
+              assim que for aprovada.</span
+            >
+          </div>
+
+          <div id="reset-error" class="error-box" role="alert"></div>
+
+          <div class="field">
+            <label for="reset-identifier">CPF ou Matrícula</label>
+            <input
+              type="text"
+              id="reset-identifier"
+              placeholder="000.000.000-00 ou matrícula"
+              autocomplete="username"
+            />
+          </div>
+
+          <div class="field">
+            <label for="reset-pass1">Nova Senha</label>
+            <div class="input-wrap">
+              <input
+                type="password"
+                id="reset-pass1"
+                placeholder="Mínimo 6 caracteres"
+                autocomplete="new-password"
+                oninput="checkStrength(this.value)"
+              />
+              <button
+                type="button"
+                class="eye-btn"
+                onclick="togglePass('reset-pass1', this)"
+                aria-label="Mostrar senha"
+              >
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+              </button>
+            </div>
+            <div class="strength-bar">
+              <div class="strength-fill" id="strength-fill"></div>
+            </div>
+            <div class="strength-label" id="strength-label"></div>
+          </div>
+
+          <div class="field">
+            <label for="reset-pass2">Confirmar Nova Senha</label>
+            <div class="input-wrap">
+              <input
+                type="password"
+                id="reset-pass2"
+                placeholder="Repita a nova senha"
+                autocomplete="new-password"
+                oninput="checkMatch()"
+              />
+              <button
+                type="button"
+                class="eye-btn"
+                onclick="togglePass('reset-pass2', this)"
+                aria-label="Mostrar senha"
+              >
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+              </button>
+            </div>
+            <div class="strength-label" id="match-label"></div>
+          </div>
+
+          <button class="btn-primary" id="btn-reset" onclick="submitReset()">
+            <span class="spinner" id="spin-reset" aria-hidden="true"></span>
+            <span id="btn-reset-text">Enviar Solicitação</span>
+          </button>
+
+          <a href="./index.html" class="back-link">← Voltar ao login</a>
+        </div>
+
+        <!-- ── STEP 2: Sucesso ── -->
+        <div class="reset-step" id="step-success">
+          <div class="success-icon">✅</div>
+          <div class="result-title">Solicitação Enviada!</div>
+          <div class="result-msg" id="success-msg">
+            Sua solicitação foi enviada para a empresa. Assim que for aprovada,
+            você poderá fazer login com a nova senha.
+          </div>
+          <div class="info-badge" style="margin-bottom: 0">
+            <span class="info-badge-icon">⏳</span>
+            <span
+              >O prazo para a empresa processar sua solicitação é de até
+              <strong>48 horas</strong>.</span
+            >
+          </div>
+          <a href="./index.html" class="back-link">← Voltar ao login</a>
+        </div>
+
+        <!-- ── STEP 3: Erro grave (ex: já tem solicitação pendente) ── -->
+        <div class="reset-step" id="step-error">
+          <div class="error-icon">⚠️</div>
+          <div class="result-title" id="err-title">Solicitação não enviada</div>
+          <div class="result-msg" id="err-msg"></div>
+          <button
+            class="btn-primary"
+            onclick="showStep('step-form')"
+            style="margin-bottom: 0"
+          >
+            Tentar novamente
+          </button>
+          <a href="./index.html" class="back-link">← Voltar ao login</a>
+        </div>
+      </div>
+      <!-- /card -->
+
+      <p class="footer">© 2026 ExPoint · Todos os direitos reservados</p>
+    </div>
+
+    <script>
+      const API = "http://localhost:55000/api";
+
+      /* ── Steps ── */
+      function showStep(id) {
+        document
+          .querySelectorAll(".reset-step")
+          .forEach((s) => s.classList.remove("active"));
+        document.getElementById(id).classList.add("active");
+      }
+
+      /* ── Força da senha ── */
+      function checkStrength(val) {
+        const fill = document.getElementById("strength-fill");
+        const label = document.getElementById("strength-label");
+        let score = 0;
+        if (val.length >= 6) score++;
+        if (val.length >= 10) score++;
+        if (/[A-Z]/.test(val)) score++;
+        if (/[0-9]/.test(val)) score++;
+        if (/[^A-Za-z0-9]/.test(val)) score++;
+        const levels = [
+          { pct: "0%", color: "transparent", txt: "" },
+          { pct: "25%", color: "#ef4444", txt: "Muito fraca" },
+          { pct: "50%", color: "#f97316", txt: "Fraca" },
+          { pct: "75%", color: "#eab308", txt: "Boa" },
+          { pct: "90%", color: "#22c55e", txt: "Forte" },
+          { pct: "100%", color: "#16a34a", txt: "Muito forte" },
+        ];
+        const l = levels[score] || levels[0];
+        fill.style.width = l.pct;
+        fill.style.background = l.color;
+        label.textContent = l.txt;
+        label.style.color = l.color;
+        checkMatch();
+      }
+
+      /* ── Verifica se senhas coincidem ── */
+      function checkMatch() {
+        const p1 = document.getElementById("reset-pass1").value;
+        const p2 = document.getElementById("reset-pass2").value;
+        const ml = document.getElementById("match-label");
+        if (!p2) {
+          ml.textContent = "";
+          return;
+        }
+        if (p1 === p2) {
+          ml.textContent = "✓ Senhas coincidem";
+          ml.style.color = "#22c55e";
+        } else {
+          ml.textContent = "✗ Senhas não coincidem";
+          ml.style.color = "#ef4444";
+        }
+      }
+
+      /* ── Mostrar/esconder senha ── */
+      function togglePass(inputId, btn) {
+        const input = document.getElementById(inputId);
+        const show = input.type === "password";
+        input.type = show ? "text" : "password";
+        btn.innerHTML = show
+          ? `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+               <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+               <line x1="1" y1="1" x2="23" y2="23"/>
+             </svg>`
+          : `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+               <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+               <circle cx="12" cy="12" r="3"/>
+             </svg>`;
+      }
+
+      /* ── Erro inline ── */
+      function showError(msg) {
+        const el = document.getElementById("reset-error");
+        el.textContent = msg;
+        el.classList.add("show");
+      }
+      function hideError() {
+        document.getElementById("reset-error").classList.remove("show");
+      }
+
+      /* ── Enviar solicitação ── */
+      async function submitReset() {
+        hideError();
+        const identifier = document
+          .getElementById("reset-identifier")
+          .value.trim();
+        const newPassword = document.getElementById("reset-pass1").value;
+        const confirmPassword = document.getElementById("reset-pass2").value;
+
+        if (!identifier) {
+          showError("Informe seu CPF ou matrícula.");
+          return;
+        }
+        if (!newPassword) {
+          showError("Digite a nova senha.");
+          return;
+        }
+        if (newPassword.length < 6) {
+          showError("A senha deve ter no mínimo 6 caracteres.");
+          return;
+        }
+        if (newPassword !== confirmPassword) {
+          showError("As senhas não coincidem.");
+          return;
+        }
+
+        const btn = document.getElementById("btn-reset");
+        const spin = document.getElementById("spin-reset");
+        const txt = document.getElementById("btn-reset-text");
+        btn.disabled = true;
+        spin.style.display = "block";
+        txt.style.opacity = 0.5;
+
+        try {
+          const res = await fetch(
+            `${API}/auth/employee/password-reset/request`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                identifier,
+                newPassword,
+                confirmPassword,
+              }),
+            },
+          );
+          const data = await res.json();
+
+          if (res.status === 409) {
+            // Já tem solicitação pendente
+            document.getElementById("err-title").textContent =
+              "Solicitação já em andamento";
+            document.getElementById("err-msg").textContent = data.error;
+            showStep("step-error");
+          } else if (!res.ok) {
+            showError(data.error || "Erro ao enviar solicitação.");
+          } else {
+            document.getElementById("success-msg").textContent = data.message;
+            showStep("step-success");
+          }
+        } catch {
+          showError("Não foi possível conectar ao servidor.");
+        } finally {
+          btn.disabled = false;
+          spin.style.display = "none";
+          txt.style.opacity = 1;
+        }
+      }
+
+      /* ── Enter no último campo submete ── */
+      document
+        .getElementById("reset-pass2")
+        .addEventListener("keydown", (e) => {
+          if (e.key === "Enter") submitReset();
+        });
+
+      /* ── Logo interativa (mesmo efeito do login) ── */
+      (function () {
+        const logo = document.getElementById("expointLogo");
+        const hands = document.getElementById("ex_hands");
+        if (!logo || !hands) return;
+        let target = 0,
+          current = 0,
+          raf = null;
+        const tick = () => {
+          current += (target - current) * 0.16;
+          hands.setAttribute(
+            "transform",
+            `translate(60 60) rotate(${current})`,
+          );
+          raf = requestAnimationFrame(tick);
+        };
+        window.addEventListener(
+          "pointermove",
+          (ev) => {
+            const r = logo.getBoundingClientRect();
+            const cx = r.left + r.width / 2;
+            const cy = r.top + r.height / 2;
+            target =
+              (Math.atan2(ev.clientY - cy, ev.clientX - cx) * 180) / Math.PI +
+              90;
+            if (!raf) raf = requestAnimationFrame(tick);
+          },
+          { passive: true },
+        );
+      })();
+    </script>
+  </body>
+</html>

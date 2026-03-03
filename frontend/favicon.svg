@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <defs>
+    <linearGradient id="g" x1="0" x2="1">
+      <stop offset="0%" stop-color="#60a5fa"/>
+      <stop offset="100%" stop-color="#2563eb"/>
+    </linearGradient>
+  </defs>
+
+  <!-- fundo -->
+  <rect x="10" y="10" width="100" height="100" rx="26"
+        fill="rgba(37,99,235,0.12)"
+        stroke="rgba(96,165,250,0.4)" />
+
+  <!-- X sutil -->
+  <path d="M30 35 L90 95" stroke="rgba(96,165,250,0.2)" stroke-width="10" stroke-linecap="round"/>
+  <path d="M90 35 L30 95" stroke="rgba(37,99,235,0.15)" stroke-width="10" stroke-linecap="round"/>
+
+  <!-- relógio -->
+  <circle cx="60" cy="60" r="26"
+          fill="rgba(255,255,255,0.03)"
+          stroke="url(#g)" stroke-width="3"/>
+
+  <!-- ponteiro -->
+  <line x1="60" y1="60" x2="60" y2="40"
+        stroke="#60a5fa" stroke-width="4" stroke-linecap="round"/>
+
+  <!-- centro -->
+  <circle cx="60" cy="60" r="4"
+          fill="#0b1222"
+          stroke="rgba(96,165,250,0.7)"
+          stroke-width="2"/>
+</svg>
